@@ -2,13 +2,71 @@ import { useEffect, useState } from 'react';
 import { X, Upload, Check, Search } from 'lucide-react';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import ImageCropModal from '../../components/admin/ImageCropModal';
 
-export default function MediaPickerModal({ isOpen, onClose, onSelect, folder = 'general' }) {
+/**
+ * crop (optional): { aspect = 1, shape = 'round' | 'rect', outputSize = 800 }
+ * When set, a new upload or a picked library image opens the cropper first.
+ */
+export default function MediaPickerModal({ isOpen, onClose, onSelect, folder = 'general', crop }) {
   const toast = useToast();
   const [assets, setAssets] = useState([]);
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [cropTarget, setCropTarget] = useState(null); // { src, name, revoke?, original? }
+
+  const closeCropper = () => {
+    if (cropTarget?.revoke) URL.revokeObjectURL(cropTarget.src);
+    setCropTarget(null);
+  };
+
+  const uploadFiles = async (files) => {
+    const formData = new FormData();
+    files.forEach((f) => formData.append('files', f));
+    formData.append('folder', folder);
+    const { data } = await api.post('/admin/media/upload', formData);
+    return data;
+  };
+
+  const handleCropped = async (blob) => {
+    setUploading(true);
+    try {
+      const base = (cropTarget?.name || 'photo').replace(/\.[^.]+$/, '');
+      const file = new File([blob], `${base}-cropped.jpg`, { type: 'image/jpeg' });
+      const data = await uploadFiles([file]);
+      if (!data.items?.[0]?.url) throw new Error('Upload failed');
+      toast.success('Photo cropped and uploaded!');
+      onSelect(data.items[0].url);
+      closeCropper();
+      onClose();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Upload failed');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  // "Use original": a library image is selected as-is; a fresh file is uploaded uncropped
+  const handleSkipCrop = async () => {
+    if (cropTarget?.file) {
+      setUploading(true);
+      try {
+        const data = await uploadFiles([cropTarget.file]);
+        onSelect(data.items[0].url);
+        toast.success('Image uploaded!');
+      } catch (err) {
+        toast.error(err.response?.data?.message || 'Upload failed');
+        setUploading(false);
+        return;
+      }
+      setUploading(false);
+    } else if (cropTarget?.original) {
+      onSelect(cropTarget.original);
+    }
+    closeCropper();
+    onClose();
+  };
 
   const loadMedia = async () => {
     setLoading(true);
@@ -28,13 +86,16 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect, folder = '
 
   const handleUpload = async (e) => {
     const files = Array.from(e.target.files || []);
+    e.target.value = '';
     if (files.length === 0) return;
+    if (crop && files.length === 1) {
+      const file = files[0];
+      setCropTarget({ src: URL.createObjectURL(file), name: file.name, revoke: true, file });
+      return;
+    }
     setUploading(true);
     try {
-      const formData = new FormData();
-      files.forEach((f) => formData.append('files', f));
-      formData.append('folder', folder);
-      const { data } = await api.post('/admin/media/upload', formData);
+      const data = await uploadFiles(files);
       toast.success('Image uploaded!');
       if (data.items?.length === 1) {
         onSelect(data.items[0].url);
@@ -107,6 +168,10 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect, folder = '
                   key={asset._id}
                   type="button"
                   onClick={() => {
+                    if (crop) {
+                      setCropTarget({ src: asset.url, name: asset.originalName, original: asset.url });
+                      return;
+                    }
                     onSelect(asset.url);
                     onClose();
                   }}
@@ -128,6 +193,18 @@ export default function MediaPickerModal({ isOpen, onClose, onSelect, folder = '
           )}
         </div>
       </div>
+
+      <ImageCropModal
+        isOpen={!!cropTarget}
+        src={cropTarget?.src}
+        aspect={crop?.aspect ?? 1}
+        shape={crop?.shape ?? 'round'}
+        outputSize={crop?.outputSize ?? 800}
+        busy={uploading}
+        onCancel={closeCropper}
+        onConfirm={handleCropped}
+        onSkip={handleSkipCrop}
+      />
     </div>
   );
 }

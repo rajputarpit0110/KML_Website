@@ -109,6 +109,42 @@ const INITIAL_DOMAINS = [
   },
 ];
 
+// Keeps the admin named in ADMIN_EMAIL / ADMIN_PASSWORD usable on every start.
+// The first-run seed only happens on an empty database, so without this a deployed
+// database keeps whatever credentials it was first seeded with, even after the env changes.
+const syncEnvAdmin = async () => {
+  const email = process.env.ADMIN_EMAIL?.toLowerCase().trim();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) return;
+
+  const admin = await Admin.findOne({ email }).select('+passwordHash');
+  if (!admin) {
+    await Admin.create({
+      name: process.env.ADMIN_NAME || 'KRIVA Administrator',
+      email,
+      passwordHash: await Admin.hashPassword(password),
+      role: 'superadmin',
+      isActive: true,
+    });
+    console.log(`Admin from env created: ${email}`);
+    return;
+  }
+
+  let changed = false;
+  if (!(await admin.comparePassword(password))) {
+    admin.passwordHash = await Admin.hashPassword(password);
+    changed = true;
+  }
+  if (!admin.isActive) {
+    admin.isActive = true;
+    changed = true;
+  }
+  if (changed) {
+    await admin.save();
+    console.log(`Admin from env updated (password/active state): ${email}`);
+  }
+};
+
 export const ensureInitialSeed = async () => {
   // 1. Seed initial Admin from env if none exists
   const adminCount = await Admin.countDocuments();
@@ -125,6 +161,8 @@ export const ensureInitialSeed = async () => {
       isActive: true,
     });
     console.log(`Initial admin seeded: ${email}`);
+  } else {
+    await syncEnvAdmin();
   }
 
   // 2. Seed WebsiteSettings singleton if missing

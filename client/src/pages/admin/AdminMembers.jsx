@@ -382,6 +382,7 @@ export default function AdminMembers() {
         isOpen={pickerOpen}
         onClose={() => setPickerOpen(false)}
         folder="members"
+        crop={{ aspect: 1, shape: 'round', outputSize: 800 }}
         onSelect={(url) => setForm((f) => ({ ...f, photoUrl: url }))}
       />
     </div>

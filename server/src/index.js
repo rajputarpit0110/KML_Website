@@ -21,6 +21,11 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 const app = express();
 const PORT = process.env.PORT || 5001;
 
+// Render (and most hosts) sit behind a proxy: trust it so req.ip is the real visitor IP.
+// Without this every visitor shares the proxy's IP, and the login rate limit (15 tries / 15 min)
+// would lock everyone out after a few failed attempts.
+app.set('trust proxy', 1);
+
 // Security & middleware
 app.use(
   helmet({
