@@ -14,6 +14,7 @@ import {
   Images,
 } from 'lucide-react';
 import api from '../api/client';
+import { DUMMY_IMAGES, pickImage } from '../utils/placeholders';
 import Navbar from '../components/public/Navbar';
 import ContactAndFooter from '../components/public/ContactAndFooter';
 
@@ -93,10 +94,10 @@ export default function EventDetailPage() {
             <article className="space-y-10">
               {/* Header */}
               <div className="bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-sm">
-                {(event.coverImageUrl || images[0]?.url) && (
+                {(
                   <div className="h-64 sm:h-96 bg-zinc-900">
                     <img
-                      src={event.coverImageUrl || images[0]?.url}
+                      src={event.coverImageUrl || images[0]?.url || pickImage(DUMMY_IMAGES.event, event._id || event.title)}
                       alt={event.title}
                       className="w-full h-full object-cover"
                     />

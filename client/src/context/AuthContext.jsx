@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useLocation } from 'react-router-dom';
 import api from '../api/client';
 
 const AuthContext = createContext(null);
@@ -23,9 +24,18 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
+  // Only admin pages need the session check. Calling /auth/me for every public
+  // visitor just produces an expected 401 in the browser console.
+  const { pathname } = useLocation();
+  const isAdminRoute = pathname.startsWith('/admin');
+  const [checked, setChecked] = useState(false);
+
   useEffect(() => {
+    if (!isAdminRoute || checked) return;
+    setChecked(true);
+    setLoading(true);
     checkAuth();
-  }, [checkAuth]);
+  }, [isAdminRoute, checked, checkAuth]);
 
   const login = async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password });

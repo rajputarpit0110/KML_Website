@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, X } from 'lucide-react';
 import DynamicIcon from '../common/DynamicIcon';
+import { domainImage } from '../../utils/placeholders';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,7 +23,7 @@ export default function DomainsSection({ domains = [] }) {
         duration: 0.6,
         stagger: 0.07,
         ease: 'power2.out',
-        clearProps: 'transform',
+        clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top 80%',
@@ -79,10 +80,10 @@ export default function DomainsSection({ domains = [] }) {
                     </span>
                   </div>
 
-                  {domain.imageUrl && (
+                  {(
                     <div className="mb-4 h-32 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200/70">
                       <img
-                        src={domain.imageUrl}
+                        src={domain.imageUrl || domainImage(domain)}
                         alt={domain.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
@@ -174,10 +175,10 @@ export default function DomainsSection({ domains = [] }) {
                 </button>
               </div>
 
-              {selectedDomain.imageUrl && (
+              {(
                 <div className="mb-5 h-48 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200">
                   <img
-                    src={selectedDomain.imageUrl}
+                    src={selectedDomain.imageUrl || domainImage(selectedDomain)}
                     alt={selectedDomain.name}
                     className="w-full h-full object-cover"
                   />

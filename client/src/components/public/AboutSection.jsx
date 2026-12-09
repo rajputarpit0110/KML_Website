@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Target, Compass, CheckCircle2 } from 'lucide-react';
+import { Target, Compass, CheckCircle2, Camera } from 'lucide-react';
+import { DUMMY_IMAGES } from '../../utils/placeholders';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,7 +21,7 @@ export default function AboutSection({ settings }) {
         duration: 0.7,
         stagger: 0.1,
         ease: 'power2.out',
-        clearProps: 'transform',
+        clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top 80%',
@@ -77,6 +78,31 @@ export default function AboutSection({ settings }) {
 
           {/* Right Mission & Vision + Optional Stats */}
           <div className="lg:col-span-6 space-y-6">
+            {/* Life at KML collage (dummy photos until real ones are added) */}
+            <div className="about-reveal grid grid-cols-3 grid-rows-2 gap-3 h-64 sm:h-80">
+              {DUMMY_IMAGES.about.map((src, i) => (
+                <div
+                  key={src}
+                  className={`group relative overflow-hidden rounded-2xl bg-zinc-200 shadow-sm ${
+                    i === 0 ? 'col-span-2 row-span-2' : ''
+                  }`}
+                >
+                  <img
+                    src={src}
+                    alt={['KML members collaborating', 'KML workshop session', 'KML hackathon'][i]}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-60 group-hover:opacity-30 transition-opacity" />
+                  {i === 0 && (
+                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur text-xs font-semibold text-zinc-900 shadow">
+                      <Camera className="w-3.5 h-3.5 text-red-700" /> Life at KML
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+
             <div className="about-reveal p-6 sm:p-8 rounded-2xl bg-[#FAFAFA] border border-zinc-200 hover:border-red-700/40 transition-colors shadow-sm">
               <div className="w-11 h-11 rounded-xl bg-red-700/10 text-red-700 flex items-center justify-center mb-4">
                 <Target className="w-5 h-5" />

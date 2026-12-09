@@ -1,5 +1,35 @@
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { Megaphone, Pin, Calendar, ExternalLink, Sparkles } from 'lucide-react';
+import { Megaphone, Pin, Calendar, ExternalLink, Sparkles, ArrowRight, Snowflake } from 'lucide-react';
+import { INTERNSHIP } from '../../data/winterInternship';
+import { DUMMY_IMAGES, pickImage } from '../../utils/placeholders';
+
+const fmtShort = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+
+// Built-in pinned announcement for the Winter Internship (content from data/winterInternship.js).
+// Hidden once the internship ends, or if the admin has already posted one with the same name.
+const WINTER_ANNOUNCEMENT = {
+  _id: 'winter-internship-2026',
+  isWinter: true,
+  isPinned: true,
+  category: 'Internship',
+  title: `${INTERNSHIP.title}: Applications Open`,
+  message:
+    `KRIVA ML Society is running a 2-week winter internship for KIET students.\n\n` +
+    `📅 ${fmtShort(INTERNSHIP.startDate)} – ${fmtShort(INTERNSHIP.endDate)} · ${INTERNSHIP.mode}\n` +
+    `🧠 Tracks: ${INTERNSHIP.tracks.map((t) => t.name).join(', ')}\n` +
+    `🎁 ${INTERNSHIP.fee} · Certificate + team project\n` +
+    `⏳ Register before ${fmtShort(INTERNSHIP.registrationDeadline)}`,
+  date: INTERNSHIP.startDate,
+  imageUrl: DUMMY_IMAGES.winter,
+  links: [{ label: 'View internship details', url: '/winter-internship' }],
+};
+
+const withWinterAnnouncement = (list) => {
+  const ended = Date.now() > new Date(INTERNSHIP.endDate).getTime();
+  const alreadyPosted = list.some((a) => /winter\s*internship/i.test(a.title || ''));
+  return ended || alreadyPosted ? list : [WINTER_ANNOUNCEMENT, ...list];
+};
 
 const formatDateTime = (dateStr) => {
   if (!dateStr) return '';
@@ -10,7 +40,8 @@ const formatDateTime = (dateStr) => {
   });
 };
 
-export default function AnnouncementsSection({ announcements = [] }) {
+export default function AnnouncementsSection({ announcements: fromApi = [] }) {
+  const announcements = withWinterAnnouncement(fromApi);
   return (
     <section id="announcements" className="py-20 sm:py-24 bg-white border-y border-zinc-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -47,22 +78,29 @@ export default function AnnouncementsSection({ announcements = [] }) {
                 key={item._id}
                 whileHover={{ y: -3 }}
                 className={`flex flex-col justify-between rounded-2xl border overflow-hidden transition-all shadow-sm hover:shadow-lg ${
-                  item.isPinned || item.isFeatured
+                  item.isWinter
+                    ? 'bg-gradient-to-br from-[#0b1a3a] via-[#0a1029] to-[#3b0d12] text-white border-sky-400/30 shadow-blue-950/30 md:col-span-2 lg:col-span-1'
+                    : item.isPinned || item.isFeatured
                     ? 'bg-[#09090B] text-white border-red-600/40'
                     : 'bg-[#FAFAFA] text-[#09090B] border-zinc-200'
                 }`}
               >
                 <div>
-                  {item.imageUrl && (
-                    <div className="h-44 overflow-hidden bg-zinc-900">
-                      <img
-                        src={item.imageUrl}
-                        alt={item.title}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                  )}
+                  <div className="relative h-44 overflow-hidden bg-zinc-900 group/img">
+                    <img
+                      src={item.imageUrl || pickImage(DUMMY_IMAGES.announcement, item._id || item.title)}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                    {item.isWinter && (
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0a1029] via-[#0a1029]/40 to-transparent flex items-end p-4">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-mono text-sky-100 ring-1 ring-white/25">
+                          <Snowflake className="w-3.5 h-3.5" /> 2-week program by KRIVA
+                        </span>
+                      </div>
+                    )}
+                  </div>
 
                   <div className="p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -124,7 +162,17 @@ export default function AnnouncementsSection({ announcements = [] }) {
 
                   {Array.isArray(item.links) && item.links.length > 0 && (
                     <div className="flex flex-wrap gap-2">
-                      {item.links.map((lnk, idx) => (
+                      {item.links.map((lnk, idx) =>
+                        lnk.url?.startsWith('/') ? (
+                          <Link
+                            key={idx}
+                            to={lnk.url}
+                            className="group/btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-semibold transition-colors"
+                          >
+                            {lnk.label || 'Open'}
+                            <ArrowRight className="w-3 h-3 group-hover/btn:translate-x-0.5 transition-transform" />
+                          </Link>
+                        ) : (
                         <a
                           key={idx}
                           href={lnk.url}
@@ -135,7 +183,8 @@ export default function AnnouncementsSection({ announcements = [] }) {
                           {lnk.label || 'Open Link'}
                           <ExternalLink className="w-3 h-3" />
                         </a>
-                      ))}
+                        )
+                      )}
                     </div>
                   )}
                 </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
+import { DUMMY_IMAGES, pickImage } from '../../utils/placeholders';
 import { Award, Code2, Github, ExternalLink, FolderGit2 } from 'lucide-react';
 
 export default function ProjectsSection({ projects = [] }) {
@@ -44,15 +45,18 @@ export default function ProjectsSection({ projects = [] }) {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="p-12 rounded-2xl bg-white border border-dashed border-zinc-300 text-center">
-            <FolderGit2 className="w-9 h-9 text-zinc-400 mx-auto mb-3" />
-            <h3 className="text-base font-display font-semibold text-zinc-800">
-              No {filterType === 'achievement' ? 'achievements' : 'projects'} published yet
-            </h3>
-            <p className="text-sm text-zinc-500 mt-1 max-w-md mx-auto">
-              Society projects, hackathon wins, and research milestones added through the Admin
-              Dashboard will be showcased here.
-            </p>
+          <div className="relative overflow-hidden rounded-2xl min-h-[260px] flex items-center justify-center text-center p-10">
+            <img src={DUMMY_IMAGES.emptyProjects} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/75 to-[#7F1D1D]/50" />
+            <div className="relative text-white">
+              <FolderGit2 className="w-9 h-9 text-red-400 mx-auto mb-3" />
+              <h3 className="text-xl font-display font-semibold">
+                {filterType === 'achievement' ? 'Achievements' : 'Projects'} coming soon
+              </h3>
+              <p className="text-sm text-zinc-300 mt-1 max-w-md mx-auto">
+                Society projects, hackathon wins, and research milestones will be showcased here.
+              </p>
+            </div>
           </div>
         ) : (
           <div data-reveal-group className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -63,16 +67,14 @@ export default function ProjectsSection({ projects = [] }) {
                 className="flex flex-col justify-between rounded-2xl bg-white border border-zinc-200 hover:border-red-700/40 overflow-hidden shadow-sm hover:shadow-lg transition-all"
               >
                 <div>
-                  {item.imageUrl && (
-                    <div className="h-44 overflow-hidden bg-zinc-900">
-                      <img
-                        src={item.imageUrl}
-                        alt={item.title}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                  )}
+                  <div className="group/img h-44 overflow-hidden bg-zinc-900">
+                    <img
+                      src={item.imageUrl || pickImage(DUMMY_IMAGES.project, item._id || item.title)}
+                      alt={item.title}
+                      className="w-full h-full object-cover group-hover/img:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  </div>
 
                   <div className="p-6">
                     <div className="flex items-center justify-between gap-2 mb-3">

@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
+import { DUMMY_IMAGES, pickImage } from '../../utils/placeholders';
+import { INTERNSHIP } from '../../data/winterInternship';
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -29,7 +31,8 @@ const formatDate = (d) =>
   new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function EventCard({ event }) {
-  const cover = event.coverImageUrl || event.images?.[0]?.url;
+  const cover =
+    event.coverImageUrl || event.images?.[0]?.url || pickImage(DUMMY_IMAGES.event, event._id || event.title);
 
   return (
     <motion.article
@@ -253,15 +256,26 @@ export default function EventsSection({ events = {}, activities = [] }) {
             {upcomingView === 'list' && (
               <>
                 {combinedSchedule.length === 0 ? (
-                  <div className="p-12 rounded-2xl bg-white border border-dashed border-zinc-300 text-center">
-                    <CalendarIcon className="w-9 h-9 text-zinc-400 mx-auto mb-3" />
-                    <h3 className="text-base font-display font-semibold text-zinc-800">
-                      No upcoming events scheduled yet
-                    </h3>
-                    <p className="text-sm text-zinc-500 mt-1">
-                      Upcoming workshops, contests, and club activities published by the team will
-                      appear here automatically.
-                    </p>
+                  <div className="relative overflow-hidden rounded-2xl min-h-[280px] flex items-center justify-center text-center p-10">
+                    <img src={DUMMY_IMAGES.emptyEvents} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/95 via-[#09090B]/75 to-[#09090B]/50" />
+                    <div className="relative text-white">
+                      <CalendarIcon className="w-9 h-9 text-red-400 mx-auto mb-3" />
+                      <h3 className="text-xl font-display font-semibold">No other events scheduled yet</h3>
+                      <p className="text-sm text-zinc-300 mt-1 max-w-lg mx-auto">
+                        Upcoming workshops, contests, and club activities published by the team will
+                        appear here automatically.
+                      </p>
+                      {Date.now() < new Date(INTERNSHIP.endDate).getTime() && (
+                        <Link
+                          to="/winter-internship"
+                          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-[#0b1a3a] text-sm font-semibold hover:bg-sky-50 transition-colors"
+                        >
+                          ❄ Next up: {INTERNSHIP.title}
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 ) : (
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
