@@ -606,6 +606,11 @@ export default function WinterInternshipPage() {
               <span className="glass-ice inline-flex items-center gap-2 px-3.5 py-2 rounded-xl">
                 <Flag className="w-4 h-4 text-sky-300" /> {INTERNSHIP.format}
               </span>
+              {INTERNSHIP.fee && (
+                <span className="glass-ice inline-flex items-center gap-2 px-3.5 py-2 rounded-xl">
+                  <Ticket className="w-4 h-4 text-red-300" /> {INTERNSHIP.fee}
+                </span>
+              )}
               {INTERNSHIP.seats && (
                 <span className="glass-ice inline-flex items-center gap-2 px-3.5 py-2 rounded-xl">
                   <Users className="w-4 h-4 text-sky-300" /> {INTERNSHIP.seats}
@@ -1172,18 +1177,10 @@ export default function WinterInternshipPage() {
             )}
           </p>
           <div className="w-reveal mt-9 flex flex-wrap justify-center gap-3">
-            {regIsExternal ? (
-              renderRegisterButton()
-            ) : (
-              <span className="inline-flex flex-col items-center gap-3">
-                <span className="inline-flex items-center gap-2 px-7 py-4 rounded-2xl bg-white/10 ring-1 ring-white/20 text-white font-semibold">
-                  <Ticket className="w-5 h-5 text-red-300" /> Registration link opens soon
-                </span>
-                <Link to="/#contact" className="text-sm text-sky-300 hover:text-sky-200 inline-flex items-center gap-1">
-                  Questions? Contact KML <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-              </span>
-            )}
+            {renderRegisterButton()}
+            <Link to="/#contact" className="basis-full text-sm text-sky-300 hover:text-sky-200 inline-flex items-center justify-center gap-1">
+              Questions? Contact KML <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
 

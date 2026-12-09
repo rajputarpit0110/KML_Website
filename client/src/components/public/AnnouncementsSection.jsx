@@ -24,7 +24,10 @@ const WINTER_ANNOUNCEMENT = {
     (INTERNSHIP.registrationDeadline ? `⏳ Register before ${fmtShort(INTERNSHIP.registrationDeadline)}` : `✨ ${INTERNSHIP.tagline}`),
   date: INTERNSHIP.startDate,
   imageUrl: DUMMY_IMAGES.winter,
-  links: [{ label: 'View internship details', url: '/winter-internship' }],
+  links: [
+    ...(INTERNSHIP.registrationUrl?.startsWith('http') ? [{ label: 'Register now', url: INTERNSHIP.registrationUrl }] : []),
+    { label: 'View internship details', url: '/winter-internship' },
+  ],
 };
 
 const withWinterAnnouncement = (list) => {

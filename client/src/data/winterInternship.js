@@ -24,9 +24,9 @@ export const INTERNSHIP = {
 
   mode: '100% Online',
   format: 'Project-First Learning',
-  fee: null, // e.g. 'Free for KIET students'
+  fee: 'Registration fee ₹59',
   seats: null, // e.g. '120 seats'
-  registrationUrl: '#register', // replace with the Google Form / registration link
+  registrationUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSd3da6hZSxykonYYpAyWEKDLNkAaP9IWV3qNXwoSNWfsgxSeg/viewform',
 
   stats: [
     { value: '16', label: 'Days' },
