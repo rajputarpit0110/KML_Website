@@ -264,7 +264,7 @@ export default function HeroSection({ settings, play = true }) {
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-400 to-blue-500 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider">
                 <Snowflake className="hero-pill-icon w-3 h-3" /> New
               </span>
-              <span>Winter Internship 2026 · 2-week program by KRIVA</span>
+              <span>Winter Internship 2027 · 16-day program by KRIVA</span>
               <ChevronRight className="w-4 h-4 text-sky-300 group-hover:translate-x-1 transition-transform" />
             </Link>
 

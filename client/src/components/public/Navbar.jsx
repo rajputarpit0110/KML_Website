@@ -224,7 +224,7 @@ export default function Navbar({ settings, dark = false }) {
                 className="mb-2 flex items-center justify-between px-4 py-3 rounded-xl bg-gradient-to-r from-[#0b1a3a] to-[#7f1d1d] text-white text-[15px] font-semibold"
               >
                 <span className="inline-flex items-center gap-2">
-                  <Snowflake className="w-4 h-4 text-sky-300" /> Winter Internship 2026
+                  <Snowflake className="w-4 h-4 text-sky-300" /> Winter Internship 2027
                 </span>
                 <span className="px-1.5 py-px rounded-full bg-red-600 text-[9px] font-mono">NEW</span>
               </Link>

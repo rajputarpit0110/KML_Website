@@ -9,17 +9,19 @@ const fmtShort = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric'
 // Built-in pinned announcement for the Winter Internship (content from data/winterInternship.js).
 // Hidden once the internship ends, or if the admin has already posted one with the same name.
 const WINTER_ANNOUNCEMENT = {
-  _id: 'winter-internship-2026',
+  _id: 'winter-internship-2027',
   isWinter: true,
   isPinned: true,
   category: 'Internship',
-  title: `${INTERNSHIP.title}: Applications Open`,
+  title: `${INTERNSHIP.fullTitle}: Applications Open`,
   message:
-    `KRIVA ML Society is running a 2-week winter internship for KIET students.\n\n` +
+    `A ${INTERNSHIP.durationDays}-day, project-first internship by KRIVA ML Society. Build a working multi-agent AI application in a team, under a dedicated mentor.\n\n` +
     `📅 ${fmtShort(INTERNSHIP.startDate)} – ${fmtShort(INTERNSHIP.endDate)} · ${INTERNSHIP.mode}\n` +
-    `🧠 Tracks: ${INTERNSHIP.tracks.map((t) => t.name).join(', ')}\n` +
-    `🎁 ${INTERNSHIP.fee} · Certificate + team project\n` +
-    `⏳ Register before ${fmtShort(INTERNSHIP.registrationDeadline)}`,
+    `🧩 3 phases: ${INTERNSHIP.phases.map((p) => p.title).join(' → ')}\n` +
+    `🎯 Milestones: ${INTERNSHIP.milestones.filter((m) => m.code.startsWith('M')).map((m) => `${m.code} (${m.deadline})`).join(', ')}\n` +
+    `🎤 ${INTERNSHIP.sessions.length} weekend industry sessions on Google Meet\n` +
+    (INTERNSHIP.fee ? `🎁 ${INTERNSHIP.fee}\n` : '') +
+    (INTERNSHIP.registrationDeadline ? `⏳ Register before ${fmtShort(INTERNSHIP.registrationDeadline)}` : `✨ ${INTERNSHIP.tagline}`),
   date: INTERNSHIP.startDate,
   imageUrl: DUMMY_IMAGES.winter,
   links: [{ label: 'View internship details', url: '/winter-internship' }],
@@ -96,7 +98,7 @@ export default function AnnouncementsSection({ announcements: fromApi = [] }) {
                     {item.isWinter && (
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0a1029] via-[#0a1029]/40 to-transparent flex items-end p-4">
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-mono text-sky-100 ring-1 ring-white/25">
-                          <Snowflake className="w-3.5 h-3.5" /> 2-week program by KRIVA
+                          <Snowflake className="w-3.5 h-3.5" /> 16-day program by KRIVA
                         </span>
                       </div>
                     )}

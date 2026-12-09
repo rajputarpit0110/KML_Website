@@ -263,7 +263,7 @@ export default function ContactAndFooter({ settings }) {
               <ul className="space-y-2 text-sm">
                 <li>
                   <Link to="/winter-internship" className="text-zinc-600 hover:text-red-700 transition-colors">
-                    ❄ Winter Internship 2026
+                    ❄ Winter Internship 2027
                   </Link>
                 </li>
                 {(footer.quickLinks || []).map((ql, i) => (

@@ -60,7 +60,7 @@ export default function WinterPromoSection() {
               <h2 className="promo-item mt-5 font-display font-bold text-4xl sm:text-6xl leading-[1.02]">
                 <span className="text-frost">Winter</span>{' '}
                 <span className="text-candy">Internship</span>
-                <span className="block text-white/90 text-2xl sm:text-3xl mt-2 font-semibold">2-week program by KRIVA ML Society</span>
+                <span className="block text-white/90 text-2xl sm:text-3xl mt-2 font-semibold">{INTERNSHIP.durationDays}-day program by KRIVA ML Society</span>
               </h2>
               <p className="promo-item mt-5 text-zinc-300 max-w-xl leading-relaxed">{INTERNSHIP.description}</p>
 
@@ -70,10 +70,10 @@ export default function WinterPromoSection() {
                   {fmt(INTERNSHIP.startDate)} – {fmt(INTERNSHIP.endDate)}
                 </span>
                 <span className="glass-ice inline-flex items-center gap-2 px-3.5 py-2 rounded-xl">
-                  <Clock3 className="w-4 h-4 text-sky-300" /> 14 days · {INTERNSHIP.mode.split(' (')[0]}
+                  <Clock3 className="w-4 h-4 text-sky-300" /> {INTERNSHIP.durationDays} days · {INTERNSHIP.mode}
                 </span>
                 <span className="glass-ice inline-flex items-center gap-2 px-3.5 py-2 rounded-xl">
-                  <Gift className="w-4 h-4 text-red-300" /> {INTERNSHIP.fee}
+                  <Gift className="w-4 h-4 text-red-300" /> {INTERNSHIP.fee || INTERNSHIP.format}
                 </span>
               </div>
 
