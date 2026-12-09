@@ -1,0 +1,17 @@
+{
+  "name": "kriva-ml-society-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Official dynamic website and admin dashboard for KRIVA ML Society (KML) - KIET Deemed to be University",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "seed": "npm --prefix server run seed",
+    "build": "npm --prefix client run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
