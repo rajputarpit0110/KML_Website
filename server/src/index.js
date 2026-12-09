@@ -9,6 +9,7 @@ import cookieParser from 'cookie-parser';
 import { connectDB } from './config/db.js';
 import { UPLOADS_DIR } from './services/uploadService.js';
 import { ensureInitialSeed } from './seed/seedData.js';
+import { startKeepAlive } from './services/keepAlive.js';
 import authRoutes from './routes/authRoutes.js';
 import publicRoutes from './routes/publicRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
@@ -44,6 +45,7 @@ app.use('/uploads', express.static(UPLOADS_DIR));
 
 // Health check
 app.get('/api/health', (req, res) => {
+  res.set('Cache-Control', 'no-store');
   res.json({ success: true, service: 'KRIVA ML Society API', timestamp: new Date().toISOString() });
 });
 
@@ -76,6 +78,7 @@ const startServer = async () => {
   await ensureInitialSeed();
   app.listen(PORT, () => {
     console.log(`KRIVA ML Society Server running on http://localhost:${PORT}`);
+    startKeepAlive();
   });
 };
 
